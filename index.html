@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>American Airlines Risk-Based Emissions Dashboard</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">American Airlines Emissions Risk Dashboard</p>
+        <h1>Risk-based carbon emissions view for routes, stage-of-flight, date patterns, and aircraft performance.</h1>
+        <p class="hero-text">
+          This prototype prioritizes visual hierarchy and chunking so a user can scan the main problem areas first,
+          then compare route pressure, timing patterns, lifecycle stages, and aircraft contribution without decoding clutter.
+        </p>
+
+        <div class="legend-row" aria-label="Risk legend">
+          <span class="legend-pill danger">High Risk</span>
+          <span class="legend-pill medium">Medium Risk</span>
+          <span class="legend-pill low">Low Risk</span>
+          <span class="legend-pill neutral">Neutral Structure</span>
+        </div>
+      </div>
+
+      <div class="hero-meta">
+        <article class="meta-card">
+          <span class="meta-label">Reporting window</span>
+          <strong id="reporting-window">-</strong>
+          <p id="reporting-window-note">-</p>
+        </article>
+
+        <article class="meta-card">
+          <span class="meta-label">Flights in sample</span>
+          <strong id="sample-size">-</strong>
+          <p id="sample-size-note">Representative workbook-backed sample</p>
+        </article>
+
+        <article class="meta-card accent-red">
+          <span class="meta-label">Highest risk route</span>
+          <strong id="top-risk-route">-</strong>
+          <p id="top-risk-route-note">-</p>
+        </article>
+      </div>
+    </header>
+
+    <section class="story-row" aria-label="Orientation">
+      <article class="story-card story-lead">
+        <p class="eyebrow">How To Read This</p>
+        <h2>Read top-left to bottom-right: route pressure, timing pressure, stage profile, then aircraft ranking.</h2>
+      </article>
+
+      <article class="story-card">
+        <p class="eyebrow">Risk Logic</p>
+        <p>Red marks the highest visible emission burden, yellow marks medium pressure, and green highlights the lowest-emission end of the comparison.</p>
+      </article>
+
+      <article class="story-card">
+        <p class="eyebrow">Graph Structure</p>
+        <p>Charts use standard axes, visible labels, and limited category counts so each view answers one question without becoming crowded.</p>
+      </article>
+    </section>
+
+    <section class="kpi-row">
+      <article class="kpi-card danger">
+        <span>Total CO2</span>
+        <strong id="kpi-total">-</strong>
+        <p id="kpi-total-note">-</p>
+      </article>
+
+      <article class="kpi-card">
+        <span>Highest emission stage</span>
+        <strong id="kpi-stage">-</strong>
+        <p id="kpi-stage-note">-</p>
+      </article>
+
+      <article class="kpi-card">
+        <span>Peak date bucket</span>
+        <strong id="kpi-date">-</strong>
+        <p id="kpi-date-note">-</p>
+      </article>
+
+      <article class="kpi-card good">
+        <span>Lowest aircraft contribution</span>
+        <strong id="kpi-aircraft">-</strong>
+        <p id="kpi-aircraft-note">-</p>
+      </article>
+    </section>
+
+    <section class="panel drilldown-panel" aria-label="Drill-down filters">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Detail Filters</p>
+          <h2>Move from summary to specific flights</h2>
+        </div>
+        <p class="panel-note">Use the selectors to narrow the sample, or click a route, date, aircraft bar, or stage chip to load a focused view.</p>
+      </div>
+
+      <div class="filter-grid">
+        <label class="filter-field">
+          <span>Stage metric</span>
+          <select id="stage-filter"></select>
+        </label>
+
+        <label class="filter-field">
+          <span>Route</span>
+          <select id="route-filter"></select>
+        </label>
+
+        <label class="filter-field">
+          <span>Flight number</span>
+          <select id="flight-filter"></select>
+        </label>
+
+        <label class="filter-field">
+          <span>Date</span>
+          <select id="date-filter"></select>
+        </label>
+
+        <label class="filter-field">
+          <span>Aircraft type</span>
+          <select id="aircraft-filter"></select>
+        </label>
+
+        <div class="filter-actions">
+          <button id="reset-filters" type="button">Reset detail view</button>
+        </div>
+      </div>
+
+      <div id="detail-scope" class="scope-row"></div>
+    </section>
+
+    <main class="dashboard-grid">
+      <section class="panel panel-tall">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Carbon Emissions vs Route</p>
+            <h2>Vertical route comparison</h2>
+          </div>
+          <p id="route-note" class="panel-note">CO2 on the y-axis and route on the x-axis.</p>
+        </div>
+        <div id="route-chart" class="chart-surface"></div>
+      </section>
+
+      <section class="panel panel-tall">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Carbon Emissions vs Date/Time</p>
+            <h2>Vertical date pattern</h2>
+          </div>
+          <p id="date-note" class="panel-note">Daily CO2 buckets ranked by visual risk intensity.</p>
+        </div>
+        <div id="date-chart" class="chart-surface"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Carbon Emissions vs Stages of Flight</p>
+            <h2>Lifecycle profile</h2>
+          </div>
+          <p id="stage-note" class="panel-note">Taxi out, takeoff, climb out, cruise, approach, taxi in, and total shown in one directional profile.</p>
+        </div>
+        <div class="stage-profile-wrap">
+          <svg id="stage-profile" viewBox="0 0 720 280" role="img" aria-label="Carbon emissions by flight stage"></svg>
+        </div>
+        <div id="stage-summary" class="stage-summary"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Carbon Emissions vs Aircraft Type</p>
+            <h2>Horizontal aircraft ranking</h2>
+          </div>
+          <p id="aircraft-note" class="panel-note">Aircraft type on the y-axis from strongest to weakest contributor, CO2 on the x-axis.</p>
+        </div>
+        <div id="aircraft-chart" class="chart-surface chart-surface-horizontal"></div>
+      </section>
+    </main>
+
+    <section class="panel detail-panel" aria-label="Filtered detail">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Focused Detail</p>
+          <h2>Filtered flight slice</h2>
+        </div>
+        <p id="detail-note" class="panel-note">The detail list updates from the current filters so users can investigate the sample without loading the full raw workbook.</p>
+      </div>
+
+      <div id="detail-metrics" class="detail-metrics"></div>
+      <div id="detail-table" class="detail-table-wrap"></div>
+    </section>
+  </div>
+
+  <script src="./aa-dashboard-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
